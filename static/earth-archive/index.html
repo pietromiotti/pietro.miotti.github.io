@@ -235,6 +235,9 @@
       document.head.appendChild(appStyle);
 
       window.__EARTH_ARCHIVE_DATA__ = payload.data;
+      if (payload.agentCliSource) {
+        window.__EARTH_ARCHIVE_CLI_SOURCE__ = payload.agentCliSource;
+      }
       document.body.innerHTML = payload.markup;
 
       const appScript = document.createElement("script");
