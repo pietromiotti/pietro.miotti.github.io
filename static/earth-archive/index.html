@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>The Earth Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+  <style id="gate-styles">
+    :root {
+      --font-logo: "Chakra Petch", sans-serif;
+      --font-serif: "Iowan Old Style", "Newsreader", Georgia, serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --bg: #080a0f;
+      --surface: #141413;
+      --subtle: #1e1e1c;
+      --ink-strong: #f5f4f0;
+      --ink: #e4e2dc;
+      --ink-muted: #8e8b84;
+      --ink-light: #6b6862;
+      --hairline: rgba(244, 243, 239, 0.11);
+      --hairline-strong: rgba(244, 243, 239, 0.24);
+      --err: #ef402c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 42%, #111622 0%, #070a11 62%, #030508 100%);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .gate-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .gate-card {
+      width: 400px;
+      max-width: 100%;
+      background: rgba(20, 20, 19, 0.94);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 30px 28px 26px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+    }
+    .gate-wordmark {
+      font-family: var(--font-logo);
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-strong);
+      margin-bottom: 10px;
+    }
+    .gate-desc {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      margin-bottom: 22px;
+    }
+    .gate-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .gate-input {
+      width: 100%;
+      background: var(--subtle);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      color: var(--ink-strong);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      padding: 11px 16px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .gate-input:focus {
+      border-color: var(--hairline-strong);
+      background: #171715;
+    }
+    .gate-input::placeholder { color: var(--ink-light); }
+    .gate-btn {
+      width: 100%;
+      background: #f0efe9;
+      color: #121211;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    .gate-btn:hover { opacity: 0.9; }
+    .gate-btn:active { transform: scale(0.98); }
+    .gate-btn:disabled { opacity: 0.55; cursor: wait; }
+    .gate-status {
+      min-height: 20px;
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+    .gate-status.error { color: #fca5a5; }
+    .gate-foot {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-light);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <main class="gate-shell" id="gateShell">
+    <section class="gate-card">
+      <div class="gate-wordmark">The Earth Archive</div>
+      <p class="gate-desc">
+        Private planetary LiDAR discovery index. Enter the passphrase to decrypt the archive locally in your browser.
+      </p>
+      <form class="gate-form" id="gateForm">
+        <input
+          id="passInput"
+          class="gate-input"
+          type="password"
+          placeholder="Passphrase"
+          autocomplete="current-password"
+          autofocus
+          required
+        />
+        <button id="unlockBtn" class="gate-btn" type="submit">Unlock Archive</button>
+      </form>
+      <div class="gate-status" id="gateStatus"></div>
+      <div class="gate-foot">
+        <span>AES-256-GCM · PBKDF2</span>
+        <span>Client-side only</span>
+      </div>
+    </section>
+  </main>
+
+  <script id="gate-script">
+    let cachedVaultBuffer = null;
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("Failed to load " + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    function loadStylesheet(href) {
+      return new Promise((resolve) => {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = href;
+        link.onload = resolve;
+        link.onerror = resolve;
+        document.head.appendChild(link);
+      });
+    }
+
+    async function gunzipToString(buffer) {
+      const ds = new DecompressionStream("gzip");
+      const stream = new Blob([buffer]).stream().pipeThrough(ds);
+      return await new Response(stream).text();
+    }
+
+    async function decryptVault(vaultBuf, password) {
+      const bytes = new Uint8Array(vaultBuf);
+      const magic = new TextDecoder().decode(bytes.slice(0, 4));
+      if (magic !== "EAV1") throw new Error("Unrecognized vault format");
+
+      const view = new DataView(vaultBuf);
+      const iterations = view.getUint32(4, false);
+      const salt = bytes.slice(8, 24);
+      const iv = bytes.slice(24, 36);
+      const ciphertext = bytes.slice(36);
+
+      const baseKey = await crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv },
+        aesKey,
+        ciphertext
+      );
+
+      const jsonText = await gunzipToString(plainBuf);
+      return JSON.parse(jsonText);
+    }
+
+    async function bootApp(payload) {
+      // Load MapLibre GL JS v5 only after successful decryption
+      await Promise.all([
+        loadStylesheet("https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css"),
+        loadScript("https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.js")
+      ]);
+
+      document.title = "The Earth Archive — Global LiDAR Discovery Index";
+      const gateStyles = document.getElementById("gate-styles");
+      if (gateStyles) gateStyles.remove();
+
+      const appStyle = document.createElement("style");
+      appStyle.textContent = payload.styles;
+      document.head.appendChild(appStyle);
+
+      window.__EARTH_ARCHIVE_DATA__ = payload.data;
+      document.body.innerHTML = payload.markup;
+
+      const appScript = document.createElement("script");
+      appScript.textContent = payload.script;
+      document.body.appendChild(appScript);
+    }
+
+    document.getElementById("gateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("passInput");
+      const btn = document.getElementById("unlockBtn");
+      const status = document.getElementById("gateStatus");
+      const password = input.value;
+
+      if (!password) return;
+      btn.disabled = true;
+      status.classList.remove("error");
+      status.textContent = "Fetching encrypted vault…";
+
+      try {
+        if (!cachedVaultBuffer) {
+          const res = await fetch("./vault.bin", { cache: "no-store" });
+          if (!res.ok) throw new Error("Could not load vault.bin (" + res.status + ")");
+          cachedVaultBuffer = await res.arrayBuffer();
+        }
+        status.textContent = "Deriving key & decrypting locally…";
+        const payload = await decryptVault(cachedVaultBuffer, password);
+        status.textContent = "Loading 3D globe…";
+        await bootApp(payload);
+      } catch (err) {
+        console.error(err);
+        status.classList.add("error");
+        status.textContent = err.name === "OperationError"
+          ? "Incorrect passphrase."
+          : ("Unlock failed: " + err.message);
+        btn.disabled = false;
+        input.select();
+      }
+    });
+  </script>
+</body>
+</html>
