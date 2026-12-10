@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <title>The Earth Archive</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,10 +36,11 @@
     }
     .gate-shell {
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
     }
     .gate-card {
       width: 400px;
@@ -78,7 +79,7 @@
       border-radius: 999px;
       color: var(--ink-strong);
       font-family: var(--font-sans);
-      font-size: 14px;
+      font-size: 16px;
       padding: 11px 16px;
       outline: none;
       transition: border-color 0.15s ease, background 0.15s ease;
@@ -183,6 +184,12 @@
     }
 
     async function decryptVault(vaultBuf, password) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error("Web Crypto requires HTTPS (open via https://pietromiotti.com/earth-archive/).");
+      }
+      if (typeof DecompressionStream === "undefined") {
+        throw new Error("Browser lacks gzip DecompressionStream — update iOS/Safari (16.4+) or Chrome.");
+      }
       const bytes = new Uint8Array(vaultBuf);
       const magic = new TextDecoder().decode(bytes.slice(0, 4));
       if (magic !== "EAV1") throw new Error("Unrecognized vault format");
