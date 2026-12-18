@@ -139,10 +139,7 @@
 <body>
   <main class="gate-shell" id="gateShell">
     <section class="gate-card">
-      <div class="gate-wordmark"><span class="gate-bar"></span>The Earth Archive</div>
-      <p class="gate-desc">
-        Private planetary LiDAR discovery index. Enter the passphrase to decrypt the archive locally in your browser.
-      </p>
+      <div class="gate-wordmark" style="margin-bottom:20px;"><span class="gate-bar"></span>The Earth Archive</div>
       <form class="gate-form" id="gateForm">
         <input
           id="passInput"
@@ -153,13 +150,9 @@
           autofocus
           required
         />
-        <button id="unlockBtn" class="gate-btn" type="submit">Unlock Archive</button>
+        <button id="unlockBtn" class="gate-btn" type="submit">Unlock</button>
       </form>
       <div class="gate-status" id="gateStatus"></div>
-      <div class="gate-foot">
-        <span>AES-256-GCM · PBKDF2</span>
-        <span>Client-side only</span>
-      </div>
     </section>
   </main>
 
