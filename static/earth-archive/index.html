@@ -64,11 +64,9 @@
       margin-bottom: 10px;
     }
     .gate-bar {
-      display: inline-block;
-      width: 3.5px;
-      height: 14px;
-      border-radius: 1px;
-      background: #F2C94C;
+      display: inline-flex;
+      align-items: center;
+      color: #E8C454;
     }
     .gate-desc {
       font-family: var(--font-serif);
@@ -139,7 +137,7 @@
 <body>
   <main class="gate-shell" id="gateShell">
     <section class="gate-card">
-      <div class="gate-wordmark" style="margin-bottom:20px;"><span class="gate-bar"></span>The Earth Archive</div>
+      <div class="gate-wordmark" style="margin-bottom:20px;"><span class="gate-bar"><svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="9" cy="9" r="7.2"/><ellipse cx="9" cy="9" rx="3.4" ry="7.2"/><line x1="2.2" y1="9" x2="15.8" y2="9"/></svg></span>The Earth Archive</div>
       <form class="gate-form" id="gateForm">
         <input
           id="passInput"
